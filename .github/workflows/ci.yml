@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   frontend-build:
@@ -19,9 +19,20 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 20.20.2
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - name: Upgrade Vite toolchain to patched releases
+        run: npm install --save-dev vite@^8.4.4 @vitejs/plugin-react@^6.3.1
+      - name: Commit updated dependency manifest and lockfile
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add frontend/package.json frontend/package-lock.json
+            git commit -m "chore: upgrade Vite toolchain to patched releases"
+            git push
+          fi
       - run: npm ci
       - name: Report dependency audit findings
         run: |
