@@ -65,7 +65,7 @@ portfolio/
 │   │   ├── main.jsx                     # React DOM entry point
 │   │   └── styles.css                   # Custom obsidian & gold design system
 │   ├── index.html                       # SEO & OpenGraph metadata
-│   ├── package.json                     # Dependencies (React 18, Vite 5, Lucide)
+│   ├── package.json                     # Dependencies (React 18, Vite 8, Lucide)
 │   └── .env.example
 │
 ├── backend/
@@ -104,7 +104,7 @@ export const profile = {
 ## 🚀 Local Development Setup
 
 ### Prerequisites
-- **Node.js**: v18.0.0 or higher
+- **Node.js**: v20.19.0+ (or v22.12.0+), required by Vite 8
 - **Python**: v3.10 or higher
 - **Git**
 
@@ -158,7 +158,7 @@ The backend API documentation will be available at `http://localhost:8000/docs`.
 4. Set **Root Directory** to `frontend`.
 5. Set **Build Command** to `npm run build` and **Output Directory** to `dist`.
 6. Add environment variable:
-   - `VITE_API_URL`: URL of your deployed backend (e.g. `https://dolagobinda-api.onrender.com`).
+   - `VITE_API_URL` (optional until the backend is deployed): the public URL of your FastAPI backend (e.g. `https://your-portfolio-api.onrender.com`). Leave it unset to use the built-in client-side portfolio Q&A fallback.
 7. Click **Deploy**.
 
 ### Backend Deployment (Render)
@@ -171,7 +171,8 @@ The backend API documentation will be available at `http://localhost:8000/docs`.
    - **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 4. In **Environment Variables**, add:
    - `GEMINI_API_KEY`: Your Google Gemini API key from Google AI Studio.
-   - `FRONTEND_URL`: Your Vercel frontend URL.
+   - `FRONTEND_URL`: Your exact Vercel frontend origin (for example, `https://your-project.vercel.app`).
+   - `ALLOW_ALL_ORIGINS`: `false` (recommended; the backend allows local development origins plus `FRONTEND_URL`).
 5. Click **Create Web Service**.
 
 ---
