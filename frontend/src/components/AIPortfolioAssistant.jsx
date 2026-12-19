@@ -139,7 +139,7 @@ export default function AIPortfolioAssistant({ isOpen, setIsOpen, initialQuery }
     setIsThinking(true);
 
     try {
-      const apiUrl = import.meta.env.VITE_API_URL?.replace(/\\/+$/, "");
+      const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
       if (!apiUrl) {
         throw new Error("Portfolio API URL is not configured; using local portfolio knowledge.");
       }
