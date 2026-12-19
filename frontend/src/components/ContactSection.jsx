@@ -67,7 +67,7 @@ export default function ContactSection() {
         `Inquiry: ${formData.intent}`,
         "",
         formData.message,
-      ].join("\\n");
+      ].join("\n");
       const mailtoUrl = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       window.location.href = mailtoUrl;
       setSubmitStatus("success");
