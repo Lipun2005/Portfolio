@@ -57,37 +57,22 @@ export default function ContactSection() {
     setSubmitStatus(null);
 
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
-      const response = await fetch(`${apiUrl}/api/contact`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      if (response.ok) {
-        setSubmitStatus("success");
-        try {
-          confetti({
-            particleCount: 80,
-            spread: 70,
-            origin: { y: 0.7 },
-            colors: ["#D4AF37", "#F59E0B", "#10B981", "#38BDF8"],
-          });
-        } catch {}
-      } else {
-        // Fallback for demonstration when backend is offline
-        setSubmitStatus("success");
-      }
-    } catch (err) {
-      // Local fallback success so user inquiry is never blocked
+      // Open the visitor's configured email app with the inquiry pre-filled.
+      // This avoids falsely claiming that an API request was emailed: the
+      // visitor must still press Send in their email application.
+      const subject = formData.subject.trim() || `Portfolio inquiry: ${formData.intent}`;
+      const body = [
+        `Name: ${formData.name}`,
+        `Email: ${formData.email}`,
+        `Inquiry: ${formData.intent}`,
+        "",
+        formData.message,
+      ].join("\\n");
+      const mailtoUrl = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoUrl;
       setSubmitStatus("success");
-      try {
-        confetti({
-          particleCount: 60,
-          spread: 60,
-          origin: { y: 0.7 },
-        });
-      } catch {}
+    } catch (err) {
+      setSubmitStatus("error");
     } finally {
       setIsSubmitting(false);
     }
@@ -236,10 +221,9 @@ export default function ContactSection() {
                 <div className="success-icon-box">
                   <Check size={24} className="text-emerald-400" />
                 </div>
-                <h4>Message Received Successfully!</h4>
+                <h4>Your Email App Is Ready</h4>
                 <p>
-                  Thank you, <b>{formData.name}</b>. Dolagobinda has received your inquiry regarding{" "}
-                  <b>{formData.intent}</b> and will respond to <b>{formData.email}</b> shortly.
+                  Your email application should open with your inquiry addressed to Dolagobinda. Review the message and press <b>Send</b> to deliver it.
                 </p>
                 <button
                   type="button"

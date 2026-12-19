@@ -139,7 +139,10 @@ export default function AIPortfolioAssistant({ isOpen, setIsOpen, initialQuery }
     setIsThinking(true);
 
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+      const apiUrl = import.meta.env.VITE_API_URL?.replace(/\\/+$/, "");
+      if (!apiUrl) {
+        throw new Error("Portfolio API URL is not configured; using local portfolio knowledge.");
+      }
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 6000);
 

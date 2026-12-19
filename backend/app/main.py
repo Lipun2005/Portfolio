@@ -32,20 +32,28 @@ app = FastAPI(
 )
 
 # CORS configuration - supports local development and production deployments
-ALLOWED_ORIGINS = [
+LOCAL_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://localhost:4173",
     "http://127.0.0.1:4173",
-    os.getenv("FRONTEND_URL", "*"),
 ]
+DEPLOYED_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("FRONTEND_URL", "").split(",")
+    if origin.strip()
+]
+ALLOWED_ORIGINS = LOCAL_ORIGINS + DEPLOYED_ORIGINS
+ALLOW_ALL_ORIGINS = os.getenv("ALLOW_ALL_ORIGINS", "false").lower() == "true"
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if os.getenv("ALLOW_ALL_ORIGINS", "true").lower() == "true" else ALLOWED_ORIGINS,
-    allow_credentials=True,
+    allow_origins=["*"] if ALLOW_ALL_ORIGINS else ALLOWED_ORIGINS,
+    # The API does not use cookie-based authentication; wildcard CORS must not
+    # be combined with credentialed requests.
+    allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
